@@ -135,6 +135,7 @@ parts:
       - --with-core-includes=$SNAPCRAFT_PROJECT_DIR/src/include
     build-environment:
       - CFLAGS: "-I$SNAPCRAFT_PROJECT_DIR/../../../src/system/core/include \
+                 -I$SNAPCRAFT_PROJECT_DIR/../../../kernel-headers/usr/include/ \
                  -I$SNAPCRAFT_STAGE"
       - CPPFLAGS: "-I$SNAPCRAFT_PROJECT_DIR/../../../src/system/core/include \
                    -I$SNAPCRAFT_STAGE"
