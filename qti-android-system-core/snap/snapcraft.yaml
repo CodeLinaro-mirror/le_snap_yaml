@@ -149,3 +149,5 @@ parts:
       snapcraftctl prime
       cd $SNAPCRAFT_PRIME
       tar -cf $SNAPCRAFT_PROJECT_DIR/qti-android-system-core.tar .
+      mkdir -p $SNAPCRAFT_PROJECT_DIR/../../../out
+      cp $SNAPCRAFT_PROJECT_DIR/qti-android-system-core.tar $SNAPCRAFT_PROJECT_DIR/../../../out/
