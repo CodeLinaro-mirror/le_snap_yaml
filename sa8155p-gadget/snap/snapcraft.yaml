@@ -1,0 +1,226 @@
+# SPDX-License-Identifier: GPL-2.0
+# Copyright (C) 2021 Canonical Ltd
+name: qti-sa8155p-adp
+summary: SA8155 Automotive Development Platform gadget snap
+description: |
+ Support files for booting Automotive Development Platform
+
+adopt-info: sign-assets
+type: gadget
+base: core20
+
+architectures:
+  - build-on: [amd64, arm64]
+    run-on: arm64
+
+confinement: strict
+grade: stable
+
+parts:
+  prebuilt:
+    plugin: dump
+    source: prebuilt
+    source-type: local
+    override-pull: |
+      # allow custom source definition
+      if [ -n "${SA8155P_GADGET_SNAP_BOOT_ASSETS:-}" ]; then
+        if [ -d ${SA8155P_GADGET_SNAP_BOOT_ASSETS} ]; then
+          cp -r ${SA8155P_GADGET_SNAP_BOOT_ASSETS}/* ${SNAPCRAFT_PART_SRC}
+        else
+          git clone --depth 1 ${SA8155P_GADGET_SNAP_BOOT_ASSETS} ${SNAPCRAFT_PART_SRC}
+        fi
+      else
+        echo "!!! Missing env SA8155P_GADGET_SNAP_BOOT_ASSETS pointing to boot assets"
+        exit 1
+      fi
+    organize:
+      '*': blobs/
+
+  abl:
+    plugin: nil
+    source: ${SNAPCRAFT_PROJECT_DIR}/../../../src/bootable/bootloader/edk2
+    override-pull: |
+      # allow custom source definition
+      if [ -n "${SA8155P_GADGET_SNAP_EDK2:-}" ]; then
+        git clone ${SA8155P_GADGET_SNAP_EDK2} ${SNAPCRAFT_PART_SRC}
+      else
+        snapcraftctl pull
+      fi
+    override-build: |
+      [ -e out ] && rm -rf out
+      # make sure default python is 2.x
+      mkdir -p bin
+      ln -f -s $(which python2) bin/python
+      export PATH="${SNAPCRAFT_PART_BUILD}/bin:${PATH}"
+      export CC=gcc
+      export CXX=g++
+      export LD=ld
+      export AR=ar
+      export LINUX_BOOT_CPU_SELECTION_ENABLED=1
+      export TARGET_LINUX_BOOT_CPU_ID=7
+      export clang_dir=${SNAPCRAFT_STAGE}/recipe-sysroot-native
+      make -j 1 \
+          'CLANG_BIN=/usr/bin/' \
+          'CLANG_PREFIX=/usr/bin/aarch64-linux-gnu-' \
+          'TARGET_ARCHITECTURE=aarch64' \
+          'BUILDDIR=${PWD}' \
+          'BOOTLOADER_OUT=${PWD}/out' \
+          'ENABLE_LE_VARIANT=false' \
+          'VERIFIED_BOOT_LE=0' \
+          'VERITY_LE=0' \
+          'UBUNTU_CORE_BOOT=1' \
+          'EDK_TOOLS_PATH=${PWD}/BaseTools' \
+          'EARLY_ETH_ENABLED=1' \
+          'UBSAN_UEFI_GCC_FLAG_ALIGNMENT=-Wno-misleading-indentation' \
+          'TARGET_BOARD_TYPE_AUTO=1'  \
+          BOOTLOADER_PLATFORM=msmcobalt SIGNED_KERNEL=1 \
+          USER_BUILD_VARIANT=0 \
+          DEVICE_STATUS=DEFAULT_UNLOCK=true \
+          TARGET_ARCHITECTURE=aarch64 \
+          -f makefile all
+      cp out/Build/DEBUG_CLANG35/FV/abl.elf ${SNAPCRAFT_PART_INSTALL}/abl.elf.nonsecure
+    organize:
+      '*': blobs/
+
+  gpt-partitions:
+    plugin: nil
+    source: qdl
+    after:
+      - partioning-tool
+    override-build: |
+      echo "Updating partition.xml sizes from gadget.yaml"
+      sizes=$(grep -e 'size' ${SNAPCRAFT_PROJECT_DIR}/gadget.yaml | awk -F ": " '{ print $2}')
+      for name in $(grep -e '- name:' ${SNAPCRAFT_PROJECT_DIR}/gadget.yaml | awk -F ": " '{ print $2}')
+      do
+        set $sizes; size=$1; shift; sizes="$*";
+        case $size in
+          (0)  size="0" ;;
+          (*G | *g) size=$(expr $(echo $size | sed -e 's/G//g' -e 's/g//g') \* 1024 \* 1024) ;;
+          (*M | *m) size=$(expr $(echo $size | sed -e 's/M//g' -e 's/m//g') \* 1024) ;;
+          (*K | *k) size=$(echo $size | sed -e 's/K//g' -e 's/k//g') ;;
+          (*) size=$(expr $size / 1024) ;;
+        esac
+        sed -i \
+            -e 's/\"'"${name}"'-size\"/\"'"${size}"'\"/g' \
+            partition.xml
+      done
+      python3 ${SNAPCRAFT_STAGE}/ptool.py -x partition.xml -t .
+      [ -e rawprogram0_BLANK_GPT.xml ] && rm rawprogram*_BLANK_GPT.xml
+      [ -e rawprogram0_WIPE_PARTITIONS.xml ] && rm rawprogram*_WIPE_PARTITIONS.xml
+      cp rawprogram*.xml ${SNAPCRAFT_PART_INSTALL}
+      cp patch*.xml ${SNAPCRAFT_PART_INSTALL}
+      cp gpt_* ${SNAPCRAFT_PART_INSTALL}
+    organize:
+      '*': blobs/
+    stage:
+      - blobs/gpt_b*.bin
+      - blobs/gpt_main*.bin
+      - blobs/patch*.xml
+      - blobs/rawprogram*.xml
+
+  snap-boot-sel-env:
+    plugin: nil
+    source: snap-boot-sel
+    source-type: local
+    override-pull: |
+      snapcraftctl pull
+      wget https://raw.githubusercontent.com/snapcore/snapd/master/include/lk/snappy_boot_common.h
+      wget https://raw.githubusercontent.com/snapcore/snapd/master/include/lk/snappy_boot_v2.h
+    override-build: |
+      gcc lk-boot-env.c -I/usr/include/ -o lk-boot-env
+      # configure initial boot environment
+      ./lk-boot-env --runtime --write ${SNAPCRAFT_PART_INSTALL}/snapbootsel.bin \
+                    --bootimg-file boot.img \
+                    $( ./parse-yaml.sh ${SNAPCRAFT_PROJECT_DIR}/gadget.yaml runtime )
+      ./lk-boot-env --recovery --write ${SNAPCRAFT_PART_INSTALL}/snaprecoverysel.bin \
+                    --bootimg-file boot.img \
+                    $( ./parse-yaml.sh ${SNAPCRAFT_PROJECT_DIR}/gadget.yaml recovery )
+      ln -sf snaprecoverysel.bin ${SNAPCRAFT_PART_INSTALL}/lk.conf
+    organize:
+      snapbootsel.bin: blobs/snapbootsel.bin
+
+  partioning-tool:
+    plugin: dump
+    source: https://github.com/kubiko/partitioning_tool.git
+    source-depth: 1
+    source-type: git
+    organize:
+      LICENSE: LICENSE_for_ptool
+    prime:
+      - -*
+
+  sign-assets:
+    plugin: nil
+    after:
+      - abl
+      - prebuilt
+    override-pull: |
+      # allow custom source definition
+      if [ -n "${SA8155P_GADGET_SNAP_SECTOOLS:-}" ]; then
+        if [ -d ${SA8155P_GADGET_SNAP_SECTOOLS} ]; then
+          ln -sf ${SA8155P_GADGET_SNAP_SECTOOLS} \
+              ${SNAPCRAFT_PART_SRC}/sectools
+        else
+          git clone --depth 1 ${SA8155P_GADGET_SNAP_SECTOOLS} \
+              ${SNAPCRAFT_PART_SRC}/sectools
+        fi
+      else
+        echo "!! Missing env SA8155P_GADGET_SNAP_SECTOOLS pointing to sectools"
+        echo "!! Produced snap won't be bootable"
+      fi
+    override-build: |
+      SNAP_VERSION="20-3"
+      if [ -e ${SNAPCRAFT_PART_BUILD}/sectools/sectools.py ]; then
+        # we have sectools, sign boot assets
+        ${SNAPCRAFT_PROJECT_DIR}/sign-boot-assets \
+          sign \
+          --sectools ${SNAPCRAFT_PART_BUILD}/sectools/sectools.py \
+          --config ${SNAPCRAFT_PART_BUILD}/sectools/config/sm8150/sm8150_secimage.xml \
+          --in ${SNAPCRAFT_STAGE}/blobs \
+          --out ${SNAPCRAFT_PART_INSTALL} \
+          --workdir ${SNAPCRAFT_PART_BUILD}
+        snapcraftctl set-version ${SNAP_VERSION}
+      else
+        # create sym links to unsigned blobs to satisfy build
+        for a in $(ls ${SNAPCRAFT_STAGE}/blobs)
+        do
+          filename="$(basename ${a})"
+          extension="${filename##*.}"
+          if [ "${extension}" = "nonsecure" ] || [ "${extension}" = "qsigned" ]; then
+            ln -sf ${filename} \
+                  ${SNAPCRAFT_PART_INSTALL}/${filename%.*}
+          fi
+        done
+        snapcraftctl set-version ${SNAP_VERSION}-unsigned
+      fi
+    organize:
+      '*': blobs/
+    stage:
+      - blobs/
+
+  hooks:
+    plugin: dump
+    source: hooks
+    source-type: local
+    override-pull: |
+      # allow custom source definition
+      if [ -n "${SA8155P_GADGET_SNAP_HOOKS:-}" ]; then
+        if [ -d ${SA8155P_GADGET_SNAP_HOOKS} ]; then
+          cp -r ${SA8155P_GADGET_SNAP_HOOKS}/* ${SNAPCRAFT_PART_SRC}
+        else
+          git clone --depth 1 ${SA8155P_GADGET_SNAP_HOOKS} ${SNAPCRAFT_PART_SRC}
+        fi
+      else
+        echo "Missing env SA8155P_GADGET_SNAP_HOOKS no hooks will be included"
+      fi
+    organize:
+      '*': meta/hooks/
+
+build-packages:
+    - wget
+    - python2
+    - python3
+    - clang
+    - gcc-aarch64-linux-gnu
+    - gwenhywfar-tools
+    - build-essential
