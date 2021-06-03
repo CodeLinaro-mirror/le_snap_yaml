@@ -94,8 +94,6 @@ volumes:
       - name: bluetooth_a
         size: 1M
         type: 6CB747F1-C2EF-4092-ADD0-CA39F79C7AF4
-        content:
-            - image: blobs/BTFM.bin
       - name: mdtpsecapp_a
         size: 4M
         type: EA02D680-8712-4552-A3BE-E6087829C1E6
