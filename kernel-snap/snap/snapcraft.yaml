@@ -75,7 +75,7 @@ parts:
         echo "Missing env SNAPDRAGON_KERNEL_SNAP_FIRMWARE no custom firmware will be included"
       fi
     organize:
-      '*': firmware/
+      'image/': firmware/
 
   firmware:
     plugin: nil
