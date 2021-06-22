@@ -145,6 +145,9 @@ parts:
       - -usr/local/lib/*.la
     after:
       - liblog
+      - libutils
+      - libcutils
+      - libsync
     override-prime: |
       snapcraftctl prime
       cd $SNAPCRAFT_PRIME
