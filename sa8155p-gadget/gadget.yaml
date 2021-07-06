@@ -91,9 +91,6 @@ volumes:
         type: E1A6A689-0C8D-4CC6-B4E8-55A4320FBD8A
         content:
             - image: blobs/hyp.mbn
-      - name: bluetooth_a
-        size: 1M
-        type: 6CB747F1-C2EF-4092-ADD0-CA39F79C7AF4
       - name: mdtpsecapp_a
         size: 4M
         type: EA02D680-8712-4552-A3BE-E6087829C1E6
@@ -177,9 +174,6 @@ volumes:
         type: 77036CD4-03D5-42BB-8ED1-37E5A88BAA34
       - name: hyp_b
         size: 524288
-        type: 77036CD4-03D5-42BB-8ED1-37E5A88BAA34
-      - name: bluetooth_b
-        size: 1M
         type: 77036CD4-03D5-42BB-8ED1-37E5A88BAA34
       - name: mdtpsecapp_b
         size: 4M

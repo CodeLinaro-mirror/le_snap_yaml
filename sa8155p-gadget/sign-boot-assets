@@ -96,6 +96,7 @@ elif [ "${1}" = "sign-repack" ]; then
   OP="sign-repack"
 elif [ "${1}" = "--help" ]; then
   print_help
+  exit 0
 else
   echo "Unknown operation: ${1}"
   print_help
