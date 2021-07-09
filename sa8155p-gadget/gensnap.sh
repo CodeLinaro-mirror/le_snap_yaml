@@ -34,6 +34,15 @@ rm -rf *.snap
 
 # Compile and copy the snap
 SNAP_OUT_DIR=$(pwd)/../../../out/
+export SA8155P_GADGET_SNAP_SECTOOLS=$1
+
+if [ -z $SA8155P_GADGET_SNAP_SECTOOLS ]
+then
+	echo "Please provide the sectool path using \
+		export SA8155P_GADGET_SNAP_SECTOOLS=<sectool path>"
+	exit
+fi
+
 SA8155P_GADGET_SNAP_BOOT_ASSETS=$PWD/../../../src/qcomm-fw/non_hlos_fw/ \
 snapcraft --target-arch=arm64 --destructive-mode --enable-experimental-target-arch
 mkdir -p $SNAP_OUT_DIR
