@@ -16,24 +16,8 @@ parts:
       snapcraftctl pull
       cd $SNAPCRAFT_PART_SRC
       echo "Creating gpsd deb package!!!"
-      # section to update apt source list
-      CHK_STR="deb-src http://ports.ubuntu.com/ubuntu-ports focal main restricted"
-      CHK_FILE='/etc/apt/sources.list'
-      if grep -q "^$CHK_STR" "$CHK_FILE"; then
-        echo "deb-src path to pull gpsd source is present. No action needed"
-      else
-        echo "deb-src path to pull gpsd source is not present."
-        echo $CHK_STR >> $CHK_FILE
-        if [ $? -ne "0" ]; then
-          echo "ERROR: unable to add deb-src to apt source list"
-          exit 1
-        else
-          echo "SUCCESS: addition of deb-src to apt source list"
-        fi
-      fi
       # section to fetch gpsd source and apply patch
       mkdir -p gpsd && cd gpsd
-      apt-get -qq update
       apt-get -qq source gpsd=3.20-8
       cd gpsd-3.20
       patch < $SNAPCRAFT_PROJECT_DIR/parts/gpsd-deb/src/set_ioctl.patch
@@ -41,7 +25,6 @@ parts:
       snapcraftctl prime
       # section to build gpsd
       cd $SNAPCRAFT_PRIME/gpsd/gpsd-3.20
-      apt-get build-dep -qq -y gpsd
       dpkg-buildpackage -rfakeroot -b -uc -us
       # copy deb package to project dir for build-script visibility
       cp ../gpsd_3.20-8_arm64.deb $SNAPCRAFT_PROJECT_DIR
