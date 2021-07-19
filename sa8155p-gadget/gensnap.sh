@@ -38,8 +38,8 @@ export SA8155P_GADGET_SNAP_SECTOOLS=$1
 
 if [ -z $SA8155P_GADGET_SNAP_SECTOOLS ]
 then
-	echo "Please provide the sectool path using \
-		export SA8155P_GADGET_SNAP_SECTOOLS=<sectool path>"
+	echo "Please provide the sectool path as argument to the script"
+	echo "  ./gensnap.sh <sectool_path>"
 	exit
 fi
 
