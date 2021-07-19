@@ -78,8 +78,14 @@ parts:
       else
         echo "Missing env SNAPDRAGON_KERNEL_SNAP_FIRMWARE no custom firmware will be included"
       fi
+      if [ -e "${SNAPCRAFT_PROJECT_DIR}/../../../prebuilts/qti-adreno-firmware.tar" ]; then
+          tar -xf ${SNAPCRAFT_PROJECT_DIR}/../../../prebuilts/qti-adreno-firmware.tar -C ${SNAPCRAFT_PART_SRC}
+      else
+        echo "qti-adreno-firmware.tar is missing from ${SNAPCRAFT_PROJECT_DIR}/../../../prebuilts/"
+      fi
     organize:
       'image/': firmware/
+      lib/firmware: firmware
 
   firmware:
     plugin: nil
