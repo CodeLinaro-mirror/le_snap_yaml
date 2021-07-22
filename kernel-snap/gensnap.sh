@@ -31,13 +31,12 @@
 
 #Remove snap/tarball and clean the snapcraft project
 rm -rf *.snap
-
+echo "Generate kernel-snap for perf defconfig"
 # Compile and copy the snap
-SNAP_OUT_DIR=$(pwd)/../../../out/
-
-KERNEL_DEBUG_ARTIFACTS=$PWD/../../../out/ \
+SNAP_OUT_DIR=$(pwd)/../../../out/kernel-perf/
+mkdir -p $SNAP_OUT_DIR
+KERNEL_DEBUG_ARTIFACTS=$PWD/../../../out/kernel-perf/ \
 SNAPDRAGON_KERNEL_SNAP_FIRMWARE=$PWD/../../../src/qcomm-fw/NON_HLOS/ \
 snapcraft --target-arch=arm64 --destructive-mode --enable-experimental-target-arch
 
-mkdir -p $SNAP_OUT_DIR
 cp -rf *.snap $SNAP_OUT_DIR/

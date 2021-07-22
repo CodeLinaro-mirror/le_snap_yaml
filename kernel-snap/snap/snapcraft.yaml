@@ -41,7 +41,7 @@ parts:
       mkdir -p  ${SNAPCRAFT_PART_INSTALL}/dtbs/
       cp ${SNAPCRAFT_PART_BUILD}/arch/arm64/boot/dts/qcom/*.dtb \
          ${SNAPCRAFT_PART_INSTALL}/dtbs
-      kernel_version="4.14-debug"
+      kernel_version="4.14-perf"
       if [ -d ${KERNEL_DEBUG_ARTIFACTS} ]; then
         cp ${SNAPCRAFT_PART_BUILD}/vmlinux  ${KERNEL_DEBUG_ARTIFACTS}/
         cp ${SNAPCRAFT_PART_BUILD}/.config  ${KERNEL_DEBUG_ARTIFACTS}/
