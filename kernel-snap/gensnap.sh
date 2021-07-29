@@ -27,7 +27,7 @@
 
 #!/bin/bash
 
-#DEPENDS:
+#DEPENDS: kernel-adreno-gfx-fw
 
 #Remove snap/tarball and clean the snapcraft project
 rm -rf *.snap
