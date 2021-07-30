@@ -22,6 +22,10 @@ parts:
     plugin: kernel
     source: ${SNAPCRAFT_PROJECT_DIR}/../../../src/kernel/msm-4.14/
     kconfigflavour: "qcomm"
+    kconfigs:
+      - CONFIG_OF_OVERLAY=n
+      - CONFIG_I2C_DEMUX_PINCTRL=n
+      - CONFIG_OF_DYNAMIC=n
     kernel-with-firmware: false
     kernel-image-target: Image-dtb
     kernel-compiler-parameters:
@@ -156,7 +160,7 @@ parts:
           --kernel_offset 0x8000 \
           --ramdisk_offset 0x1000000 \
           --tags_offset 0x100 \
-          --cmdline 'console=tty0 console=ttyMSM0,115200n8 panic=-1 clk_ignore_unused pd_ignore_unused snapd_lk_boot_disk=sde androidboot.hardware=qcom androidboot.memcg=1 video=vfb:640x400,bpp=32,memsize=3072000 androidboot.usbcontroller=a600000.dwc3 firmware_class.path=/lib/firmware/ initcall_blacklist=kgsl_3d_init,_kgsl_3d_init,__kgsl_3d_init,lpm_levels_module_init module_blacklist=msm_adreno,msm_kgsl_core'
+          --cmdline 'console=tty0 console=ttyMSM0,115200n8 panic=-1 clk_ignore_unused pd_ignore_unused snapd_lk_boot_disk=sde androidboot.hardware=qcom androidboot.memcg=1 video=vfb:640x400,bpp=32,memsize=3072000 androidboot.usbcontroller=a600000.dwc3 firmware_class.path=/lib/firmware/ '
     prime:
       - -*
 
