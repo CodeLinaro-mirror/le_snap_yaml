@@ -1,0 +1,19 @@
+name: qti-postboot-sa8155p
+base: core20
+version: '1.0'
+summary: summary
+description: | 
+          qti-postboot-sa8155p
+
+grade: devel
+confinement: devmode
+architectures: [ arm64 ]
+
+apps:
+   postboot:
+    command: init_post_boot.sh
+    daemon: oneshot
+parts:
+   postboot:
+    plugin: dump
+    source: src/
