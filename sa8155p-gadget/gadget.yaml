@@ -16,9 +16,10 @@ volumes:
         size: 1M
         type: 04600328-0CC3-47B8-8EF1-B192C39E3E1F
       - name: ubuntu-save
-        size: 10M
+        filesystem: ext4
+        size: 100M
         type: 0FC63DAF-8483-4772-8E79-3D69D8477DE4
-        # role: system-save
+        role: system-save
       - name: ubuntu-boot
         filesystem: ext4
         size: 10M

@@ -70,7 +70,7 @@ parts:
           'BUILDDIR=${PWD}' \
           'BOOTLOADER_OUT=${PWD}/out' \
           'ENABLE_LE_VARIANT=false' \
-          'VERIFIED_BOOT_LE=0' \
+          'VERIFIED_BOOT_LE=1' \
           'VERITY_LE=0' \
           'UBUNTU_CORE_BOOT=1' \
           'EDK_TOOLS_PATH=${PWD}/BaseTools' \
@@ -173,7 +173,7 @@ parts:
         echo "!! Produced snap won't be bootable"
       fi
     override-build: |
-      SNAP_VERSION="20-3"
+      SNAP_VERSION="20-5"
       if [ -e ${SNAPCRAFT_PART_BUILD}/sectools/sectools.py ]; then
         # we have sectools, sign boot assets
         ${SNAPCRAFT_PROJECT_DIR}/sign-boot-assets \
