@@ -14,11 +14,17 @@ architectures:
   - build-on: [amd64, arm64]
     run-on: arm64
 
+# environment to run fde-setup hook
+environment:
+    SNAP_TA_PATH:    /lib/firmware
+    LD_LIBRARY_PATH: ${SNAP_LIBRARY_PATH}:${SNAP}/usr/lib/${SNAPCRAFT_ARCH_TRIPLET}
+
 parts:
   kernel:
     after:
       - libufdt
       - firmware-custom
+      - fde-hooks
     plugin: kernel
     source: ${SNAPCRAFT_PROJECT_DIR}/../../../src/kernel/msm-4.14/
     kconfigflavour: "qcomm"
@@ -36,11 +42,16 @@ parts:
     kernel-initrd-compression: gz
     kernel-initrd-firmware:
       - firmware/venus.*
+      - firmware/ubuntufde*.mbn
+      - firmware/cmnlib*
+    kernel-initrd-addons:
+      - usr/bin/fde-reveal-key
+      - usr/lib/${SNAPCRAFT_ARCH_TRIPLET}/libQseeComApi.*
+      - usr/lib/${SNAPCRAFT_ARCH_TRIPLET}/libion.*
+      - usr/lib/${SNAPCRAFT_ARCH_TRIPLET}/liblog.*
     override-build: |
       snapcraftctl build
       mkdir -p  ${SNAPCRAFT_PART_INSTALL}/dtbs/
-      cp ${SNAPCRAFT_PART_BUILD}/arch/arm64/boot/dts/qcom/*.dtb \
-         ${SNAPCRAFT_PART_INSTALL}/dtbs
       kernel_version="4.14-debug"
       if [ -d ${KERNEL_DEBUG_ARTIFACTS} ]; then
         cp ${SNAPCRAFT_PART_BUILD}/vmlinux  ${KERNEL_DEBUG_ARTIFACTS}/
@@ -56,7 +67,6 @@ parts:
     stage:
       - System.map-*
       - config-*
-      - dtb*
       - initrd.img
       - kernel.img
       - modules
@@ -65,7 +75,6 @@ parts:
     prime:
       - -initrd.img
       - -kernel.img
-      - -dtbs
 
   firmware-custom:
     plugin: dump
@@ -146,6 +155,33 @@ parts:
     prime:
       - -*
 
+  # this part if optional, it enables FDE functionality
+  fde-hooks:
+    plugin: dump
+    source: .
+    source-type: local
+    override-pull: |
+      # allow custom source definition
+      if [ -n "${SNAPDRAGON_KERNEL_FDE_HOOK_BUNDLE:-}" ]; then
+        if [ -d ${SNAPDRAGON_KERNEL_FDE_HOOK_BUNDLE} ]; then
+          cp -r ${SNAPDRAGON_KERNEL_FDE_HOOK_BUNDLE}/* ${SNAPCRAFT_PART_SRC}
+        else
+          git clone --depth 1 ${SNAPDRAGON_KERNEL_FDE_HOOK_BUNDLE} ${SNAPCRAFT_PART_SRC}
+        fi
+      else
+        echo "Missing env SNAPDRAGON_KERNEL_FDE_HOOK_BUNDLE, FDE functionality won't be included"
+      fi
+    organize:
+      lib/firmware/: firmware/
+      usr/bin/fde-setup: meta/hooks/fde-setup
+    stage:
+      # clean any test bins from reference build
+      - -meta/snap.yaml
+      - -snap
+      - -usr/bin/snapctl
+      - -usr/bin/test-fde-setup-reveal
+      - -usr/bin/fde-key-manager
+
   bootimg:
     plugin: nil
     after:
@@ -160,7 +196,7 @@ parts:
           --kernel_offset 0x8000 \
           --ramdisk_offset 0x1000000 \
           --tags_offset 0x100 \
-          --cmdline 'console=tty0 console=ttyMSM0,115200n8 panic=-1 clk_ignore_unused pd_ignore_unused snapd_lk_boot_disk=sde androidboot.hardware=qcom androidboot.memcg=1 video=vfb:640x400,bpp=32,memsize=3072000 androidboot.usbcontroller=a600000.dwc3 firmware_class.path=/lib/firmware/ '
+          --cmdline 'console=tty0 console=ttyMSM0,115200n8 panic=-1 clk_ignore_unused pd_ignore_unused snapd_lk_boot_disk=sde androidboot.hardware=qcom androidboot.memcg=1 video=vfb:640x400,bpp=32,memsize=3072000 androidboot.usbcontroller=a600000.dwc3 firmware_class.path=/lib/firmware/'
     prime:
       - -*
 
