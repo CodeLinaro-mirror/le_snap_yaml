@@ -27,7 +27,7 @@ parts:
       - fde-hooks
     plugin: kernel
     source: ${SNAPCRAFT_PROJECT_DIR}/../../../src/kernel/msm-4.14/
-    kconfigflavour: "qcomm"
+    kconfigflavour: "qcomm-debug"
     kconfigs:
       - CONFIG_OF_OVERLAY=n
       - CONFIG_I2C_DEMUX_PINCTRL=n
