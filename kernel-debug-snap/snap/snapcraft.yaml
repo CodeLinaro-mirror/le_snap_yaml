@@ -162,14 +162,10 @@ parts:
     source-type: local
     override-pull: |
       # allow custom source definition
-      if [ -n "${SNAPDRAGON_KERNEL_FDE_HOOK_BUNDLE:-}" ]; then
-        if [ -d ${SNAPDRAGON_KERNEL_FDE_HOOK_BUNDLE} ]; then
-          cp -r ${SNAPDRAGON_KERNEL_FDE_HOOK_BUNDLE}/* ${SNAPCRAFT_PART_SRC}
-        else
-          git clone --depth 1 ${SNAPDRAGON_KERNEL_FDE_HOOK_BUNDLE} ${SNAPCRAFT_PART_SRC}
-        fi
+      if [ -d ${SNAPCRAFT_PROJECT_DIR}/../../../prebuilts/ubuntu-fde-prime/ ]; then
+          cp -r ${SNAPCRAFT_PROJECT_DIR}/../../../prebuilts/ubuntu-fde-prime/* ${SNAPCRAFT_PART_SRC}
       else
-        echo "Missing env SNAPDRAGON_KERNEL_FDE_HOOK_BUNDLE, FDE functionality won't be included"
+        echo "KERNEL_FDE_HOOK_BUNDLE UNAVAILABLE, FDE functionality won't be included"
       fi
     organize:
       lib/firmware/: firmware/
