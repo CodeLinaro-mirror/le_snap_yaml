@@ -6,7 +6,7 @@ description: This is a snapdragon snapped kernel, based off msm kernel.lnx.4.14.
 
 grade: stable
 build-base: core18
-confinement: strict
+confinement: devmode
 type: kernel
 adopt-info: kernel
 
