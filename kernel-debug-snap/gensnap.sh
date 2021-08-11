@@ -27,7 +27,7 @@
 
 #!/bin/bash
 
-#DEPENDS:
+#DEPENDS: kernel-adreno-gfx-fw
 rm -rf *.snap
 if [ "$1" == "debug-kernel-enabled" ]
 then
