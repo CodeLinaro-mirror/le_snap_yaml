@@ -27,7 +27,7 @@
 
 #!/bin/bash
 
-#DEPENDS: kernel-adreno-gfx-fw
+#DEPENDS: kernel-adreno-gfx-fw ubuntu-fde-bins
 
 #Remove snap/tarball and clean the snapcraft project
 rm -rf *.snap

@@ -27,7 +27,7 @@
 
 #!/bin/bash
 
-#DEPENDS: kernel-adreno-gfx-fw
+#DEPENDS: kernel-adreno-gfx-fw ubuntu-fde-bins
 rm -rf *.snap
 echo "Generate Kernel-snap for debug defconfig"
 
