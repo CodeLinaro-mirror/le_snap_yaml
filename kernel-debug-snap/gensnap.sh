@@ -29,17 +29,12 @@
 
 #DEPENDS: kernel-adreno-gfx-fw
 rm -rf *.snap
-if [ "$1" == "debug-kernel-enabled" ]
-then
-	echo "Generate Kernel-snap for debug defconfig"
-	# Compile and copy the snap
-	SNAP_OUT_DIR=$(pwd)/../../../out/kernel-debug/
-	mkdir -p $SNAP_OUT_DIR
-	KERNEL_DEBUG_ARTIFACTS=$PWD/../../../out/kernel-debug/ \
-	SNAPDRAGON_KERNEL_SNAP_FIRMWARE=$PWD/../../../src/qcomm-fw/NON_HLOS/ \
-	snapcraft --target-arch=arm64 --destructive-mode --enable-experimental-target-arch
-	cp -rf *.snap $SNAP_OUT_DIR/
-else
-	#dummy snap
-	touch no.snap 
-fi
+echo "Generate Kernel-snap for debug defconfig"
+
+# Compile and copy the snap
+SNAP_OUT_DIR=$(pwd)/../../../out/kernel-debug/
+mkdir -p $SNAP_OUT_DIR
+KERNEL_DEBUG_ARTIFACTS=$PWD/../../../out/kernel-debug/ \
+SNAPDRAGON_KERNEL_SNAP_FIRMWARE=$PWD/../../../src/qcomm-fw/NON_HLOS/ \
+snapcraft --target-arch=arm64 --destructive-mode --enable-experimental-target-arch
+cp -rf *.snap $SNAP_OUT_DIR/
