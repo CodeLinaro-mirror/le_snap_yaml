@@ -33,27 +33,52 @@ configure_sa8155_sku_parameters () {
     echo "Feature ID is " $feature_id
 
     if [ $feature_id == 0 ]; then
-        echo "SKU Configured : SA8155"
-        echo 1036800 > /sys/devices/system/cpu/cpu0/cpufreq/scaling_min_freq
-        echo 1036800 > /sys/devices/system/cpu/cpu1/cpufreq/scaling_min_freq
-        echo 1036800 > /sys/devices/system/cpu/cpu2/cpufreq/scaling_min_freq
-        echo 1036800 > /sys/devices/system/cpu/cpu3/cpufreq/scaling_min_freq
-        echo 1056000 > /sys/devices/system/cpu/cpu4/cpufreq/scaling_min_freq
-        echo 1056000 > /sys/devices/system/cpu/cpu5/cpufreq/scaling_min_freq
-        echo 1056000 > /sys/devices/system/cpu/cpu6/cpufreq/scaling_min_freq
-        echo 1171200 > /sys/devices/system/cpu/cpu7/cpufreq/scaling_min_freq
-        echo 1785600 > /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq
-        echo 1785600 > /sys/devices/system/cpu/cpu1/cpufreq/scaling_max_freq
-        echo 1785600 > /sys/devices/system/cpu/cpu2/cpufreq/scaling_max_freq
-        echo 1785600 > /sys/devices/system/cpu/cpu3/cpufreq/scaling_max_freq
-        echo 2131200 > /sys/devices/system/cpu/cpu4/cpufreq/scaling_max_freq
-        echo 2131200 > /sys/devices/system/cpu/cpu5/cpufreq/scaling_max_freq
-        echo 2131200 > /sys/devices/system/cpu/cpu6/cpufreq/scaling_max_freq
-        echo 2419200 > /sys/devices/system/cpu/cpu7/cpufreq/scaling_max_freq
-        #----TODO: CONFIRM FROM PERF/POWER TEAM----
-        #echo 4 > /sys/class/kgsl/kgsl-3d0/min_pwrlevel
-        #----TODO: CONFIRM FROM PERF/POWER TEAM----
-        #echo 0 > /sys/class/kgsl/kgsl-3d0/max_pwrlevel
+        if [ "$1" = "sa8155p" ] || [ "$1" = "sa8155" ]; then
+            echo "SKU Configured : SA8155"
+            echo 1036800 > /sys/devices/system/cpu/cpu0/cpufreq/scaling_min_freq
+            echo 1036800 > /sys/devices/system/cpu/cpu1/cpufreq/scaling_min_freq
+            echo 1036800 > /sys/devices/system/cpu/cpu2/cpufreq/scaling_min_freq
+            echo 1036800 > /sys/devices/system/cpu/cpu3/cpufreq/scaling_min_freq
+            echo 1056000 > /sys/devices/system/cpu/cpu4/cpufreq/scaling_min_freq
+            echo 1056000 > /sys/devices/system/cpu/cpu5/cpufreq/scaling_min_freq
+            echo 1056000 > /sys/devices/system/cpu/cpu6/cpufreq/scaling_min_freq
+            echo 1171200 > /sys/devices/system/cpu/cpu7/cpufreq/scaling_min_freq
+            echo 1785600 > /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq
+            echo 1785600 > /sys/devices/system/cpu/cpu1/cpufreq/scaling_max_freq
+            echo 1785600 > /sys/devices/system/cpu/cpu2/cpufreq/scaling_max_freq
+            echo 1785600 > /sys/devices/system/cpu/cpu3/cpufreq/scaling_max_freq
+            echo 2131200 > /sys/devices/system/cpu/cpu4/cpufreq/scaling_max_freq
+            echo 2131200 > /sys/devices/system/cpu/cpu5/cpufreq/scaling_max_freq
+            echo 2131200 > /sys/devices/system/cpu/cpu6/cpufreq/scaling_max_freq
+            echo 2419200 > /sys/devices/system/cpu/cpu7/cpufreq/scaling_max_freq
+            #----TODO: CONFIRM FROM PERF/POWER TEAM----
+            #echo 4 > /sys/class/kgsl/kgsl-3d0/min_pwrlevel
+            #----TODO: CONFIRM FROM PERF/POWER TEAM----
+            #echo 0 > /sys/class/kgsl/kgsl-3d0/max_pwrlevel
+        elif [ "$1" = "sa8155p-iot" ]; then
+            echo "SKU Configured : SA8155P-IOT"
+            echo 1036800 > /sys/devices/system/cpu/cpu0/cpufreq/scaling_min_freq
+            echo 1036800 > /sys/devices/system/cpu/cpu1/cpufreq/scaling_min_freq
+            echo 1036800 > /sys/devices/system/cpu/cpu2/cpufreq/scaling_min_freq
+            echo 1036800 > /sys/devices/system/cpu/cpu3/cpufreq/scaling_min_freq
+            echo 1056000 > /sys/devices/system/cpu/cpu4/cpufreq/scaling_min_freq
+            echo 1056000 > /sys/devices/system/cpu/cpu5/cpufreq/scaling_min_freq
+            echo 1056000 > /sys/devices/system/cpu/cpu6/cpufreq/scaling_min_freq
+            echo 1171200 > /sys/devices/system/cpu/cpu7/cpufreq/scaling_min_freq
+            echo 1785600 > /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq
+            echo 1785600 > /sys/devices/system/cpu/cpu1/cpufreq/scaling_max_freq
+            echo 1785600 > /sys/devices/system/cpu/cpu2/cpufreq/scaling_max_freq
+            echo 1785600 > /sys/devices/system/cpu/cpu3/cpufreq/scaling_max_freq
+            echo 2131200 > /sys/devices/system/cpu/cpu4/cpufreq/scaling_max_freq
+            echo 2131200 > /sys/devices/system/cpu/cpu5/cpufreq/scaling_max_freq
+            echo 2131200 > /sys/devices/system/cpu/cpu6/cpufreq/scaling_max_freq
+            echo 2419200 > /sys/devices/system/cpu/cpu7/cpufreq/scaling_max_freq
+            #----TODO: CONFIRM FROM PERF/POWER TEAM----
+            #echo 4 > /sys/class/kgsl/kgsl-3d0/min_pwrlevel
+            #----TODO: CONFIRM FROM PERF/POWER TEAM----
+            #echo 0 > /sys/class/kgsl/kgsl-3d0/max_pwrlevel
+        else
+            echo "Unknown TARGET : " $1
     else
         echo "Unknown SKU"
     fi
@@ -70,7 +95,7 @@ fi
 echo -n "Starting init_post_boot: [$target] "
 
 case "$target" in
-    "sa8155p" |"sa8155" )
+    "sa8155p" |"sa8155" |"sa8155p-iot")
     # Core control parameters for gold
     echo 2 > /sys/devices/system/cpu/cpu4/core_ctl/min_cpus
     echo 60 > /sys/devices/system/cpu/cpu4/core_ctl/busy_up_thres
@@ -233,9 +258,10 @@ case "$target" in
 
     echo 0 > /sys/module/lpm_levels/parameters/sleep_disabled
 
-    configure_sa8155_sku_parameters
+    configure_sa8155_sku_parameters $target
     ;;
 esac
+
 
 echo "init_qcom_post_boot completed"
 ;;
