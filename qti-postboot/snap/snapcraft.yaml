@@ -5,15 +5,34 @@ summary: summary
 description: | 
           qti-postboot-sa8155p
 
-grade: devel
-confinement: devmode
+grade: stable
+confinement: strict
 architectures: [ arm64 ]
 
 apps:
    postboot:
     command: init_post_boot.sh start
     daemon: oneshot
+    install-mode: disable
+    plugs:
+      - postboot-system-plug
 parts:
    postboot:
     plugin: dump
     source: src/
+
+plugs:
+   postboot-system-plug:
+      interface: system-files
+      write:
+         - /sys/devices/system/cpu
+         - /sys/devices/platform/soc
+         - /sys/devices/virtual/npu
+         - /sys/module/cpu_boost
+         - /sys/module/lowmemorykiller
+         - /sys/module/lpm_levels
+         - /proc/sys/kernel
+         - /proc/sys/vm
+      read:
+         - /proc
+         - /sys
