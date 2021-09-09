@@ -79,6 +79,7 @@ configure_sa8155_sku_parameters () {
             #echo 0 > /sys/class/kgsl/kgsl-3d0/max_pwrlevel
         else
             echo "Unknown TARGET : " $1
+        fi
     else
         echo "Unknown SKU"
     fi
