@@ -245,10 +245,6 @@ parts:
        - sign-assets
      plugin: dump
      source: postboot
-     override-pull: |
-      snapcraftctl pull
-      chmod +x init_post_boot.sh
-
 build-packages:
     - wget
     - python2
