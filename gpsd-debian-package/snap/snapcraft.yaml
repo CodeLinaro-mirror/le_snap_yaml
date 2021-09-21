@@ -21,6 +21,7 @@ parts:
       apt-get -qq source gpsd=3.20-8
       cd gpsd-3.20
       patch < $SNAPCRAFT_PROJECT_DIR/parts/gpsd-deb/src/set_ioctl.patch
+      patch < $SNAPCRAFT_PROJECT_DIR/parts/gpsd-deb/src/ignore_pps_setparams_error.patch
     override-prime: |
       snapcraftctl prime
       # section to build gpsd
