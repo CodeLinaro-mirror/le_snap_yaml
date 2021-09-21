@@ -27,12 +27,12 @@ volumes:
         role: system-boot
       - name: ubuntu-seed
         filesystem: ext4
-        size: 500M
+        size: 700M
         type: 0FC63DAF-8483-4772-8E79-3D69D8477DE4
         role: system-seed
       - name: ubuntu-data
         filesystem: ext4
-        size: 1G
+        size: 800M
         type: 0FC63DAF-8483-4772-8E79-3D69D8477DE4
         role: system-data
   lun-1:
