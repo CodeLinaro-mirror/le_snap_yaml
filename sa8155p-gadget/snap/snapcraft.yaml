@@ -19,6 +19,26 @@ grade: stable
 apps:
    postboot:
      command: init_post_boot.sh start
+     daemon: oneshot
+     install-mode: disable
+     plugs:
+      - postboot-system-plug
+
+plugs:
+   postboot-system-plug:
+      interface: system-files
+      write:
+         - /sys/devices/system/cpu
+         - /sys/devices/platform/soc
+         - /sys/devices/virtual/npu
+         - /sys/module/cpu_boost
+         - /sys/module/lowmemorykiller
+         - /sys/module/lpm_levels
+         - /proc/sys/kernel
+         - /proc/sys/vm
+      read:
+         - /proc
+         - /sys
 
 parts:
   prebuilt:
@@ -225,7 +245,6 @@ parts:
        - sign-assets
      plugin: dump
      source: postboot
-
 build-packages:
     - wget
     - python2
