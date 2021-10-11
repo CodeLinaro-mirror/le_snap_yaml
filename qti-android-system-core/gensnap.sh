@@ -34,7 +34,7 @@ rm -rf *.snap *.tar
 
 # Compile and copy the snap
 SNAP_OUT_DIR=$(pwd)/../../../out/
-snapcraft --destructive-mode
+snapcraft $CROSS_COMPILE_ARGS --destructive-mode
 
 mkdir -p $SNAP_OUT_DIR
 cp -rf *.tar $SNAP_OUT_DIR/

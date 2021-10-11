@@ -11,20 +11,20 @@ confinement: strict
 parts:
   gpsd-deb:
     source: $SNAPCRAFT_PROJECT_DIR/../../../src/qcom-opensource/location/uc_loc_patch
-    plugin: dump
+    plugin: nil
     override-pull: |
       snapcraftctl pull
       cd $SNAPCRAFT_PART_SRC
       echo "Creating gpsd deb package!!!"
       # section to fetch gpsd source and apply patch
       mkdir -p gpsd && cd gpsd
-      apt-get -qq source gpsd=3.20-8
+      apt-get -qq source gpsd:arm64=3.20-8
       cd gpsd-3.20
       patch < $SNAPCRAFT_PROJECT_DIR/parts/gpsd-deb/src/set_ioctl.patch
-    override-prime: |
-      snapcraftctl prime
+    override-build: |
+      snapcraftctl build
       # section to build gpsd
-      cd $SNAPCRAFT_PRIME/gpsd/gpsd-3.20
+      cd $SNAPCRAFT_PART_BUILD/gpsd/gpsd-3.20
       dpkg-buildpackage -rfakeroot -b -uc -us
       # copy deb package to project dir for build-script visibility
       cp ../gpsd_3.20-8_arm64.deb $SNAPCRAFT_PROJECT_DIR
