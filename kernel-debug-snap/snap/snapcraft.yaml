@@ -5,7 +5,7 @@ summary: Snapdragon kernel for snappy
 description: This is a snapdragon snapped kernel, based off msm kernel.lnx.4.14.r18-rel
 
 grade: stable
-build-base: core18
+build-base: core20
 confinement: devmode
 type: kernel
 adopt-info: kernel
@@ -19,13 +19,29 @@ environment:
     SNAP_TA_PATH:    /lib/firmware
     LD_LIBRARY_PATH: ${SNAP_LIBRARY_PATH}:${SNAP}/usr/lib/${SNAPCRAFT_ARCH_TRIPLET}
 
+hooks:
+  fde-setup:
+    plugs:
+    - tee
+    - ion-memory-control
+
+apps:
+  qseecomd:
+    command: usr/bin/qseecomd
+    daemon: simple
+    install-mode: disable
+    plugs:
+      - tee
+      - ion-memory-control
+      - raw-volume
+
 parts:
   kernel:
     after:
       - libufdt
       - firmware-custom
       - fde-hooks
-    plugin: kernel
+    plugin: x-kernel
     source: ${SNAPCRAFT_PROJECT_DIR}/../../../src/kernel/msm-4.14/
     kconfigflavour: "qcomm-debug"
     kconfigs:
@@ -37,8 +53,7 @@ parts:
     kernel-compiler-parameters:
       - CC=clang
       - DTC_EXT=dtc
-    kernel-initrd-core-base: core20
-    kernel-initrd-flavour: edge
+    kernel-initrd-channel: edge
     kernel-initrd-compression: gz
     kernel-initrd-firmware:
       - firmware/venus.*
@@ -46,9 +61,10 @@ parts:
       - firmware/cmnlib*
     kernel-initrd-addons:
       - usr/bin/fde-reveal-key
-      - usr/lib/${SNAPCRAFT_ARCH_TRIPLET}/libQseeComApi.*
-      - usr/lib/${SNAPCRAFT_ARCH_TRIPLET}/libion.*
-      - usr/lib/${SNAPCRAFT_ARCH_TRIPLET}/liblog.*
+      - usr/bin/fde-device-unlock
+      - usr/bin/qseecomd
+      - usr/lib/${SNAPCRAFT_ARCH_TRIPLET}/lib*
+      - usr/lib/systemd
     override-build: |
       snapcraftctl build
       mkdir -p  ${SNAPCRAFT_PART_INSTALL}/dtbs/
@@ -62,6 +78,7 @@ parts:
           ${SNAPCRAFT_STAGE}/mkdtboimg.py create \
                              ${SNAPCRAFT_PART_INSTALL}/dtbo.img \
                              ${SNAPCRAFT_PART_BUILD}/arch/arm64/boot/dts/qcom/*.dtbo
+          kernel_version="${kernel_version}-dtbo"
       fi
       snapcraftctl set-version ${kernel_version}
     stage:
@@ -77,9 +94,7 @@ parts:
       - -kernel.img
 
   firmware-custom:
-    plugin: dump
-    source: .
-    source-type: local
+    plugin: nil
     override-pull: |
       # allow custom source definition
       if [ -n "${SNAPDRAGON_KERNEL_SNAP_FIRMWARE:-}" ]; then
@@ -91,26 +106,21 @@ parts:
       else
         echo "Missing env SNAPDRAGON_KERNEL_SNAP_FIRMWARE no custom firmware will be included"
       fi
+    override-build: |
+      mkdir ${SNAPCRAFT_PART_INSTALL}/firmware
+      cp -r * ${SNAPCRAFT_PART_INSTALL}/firmware
+
       if [ -e "${SNAPCRAFT_PROJECT_DIR}/../../../prebuilts/qti-adreno-firmware.tar" ]; then
           tar -xf ${SNAPCRAFT_PROJECT_DIR}/../../../prebuilts/qti-adreno-firmware.tar -C ${SNAPCRAFT_PART_SRC}
       else
         echo "qti-adreno-firmware.tar is missing from ${SNAPCRAFT_PROJECT_DIR}/../../../prebuilts/"
       fi
-    organize:
-      'image/': firmware/
-      lib/firmware: firmware
 
   firmware:
     plugin: nil
     stage-packages:
       - linux-firmware
       - wireless-regdb
-    override-build: |
-      snapcraftctl build
-      mkdir -p ${SNAPCRAFT_PART_INSTALL}/firmware/wlan \
-               ${SNAPCRAFT_PART_INSTALL}/firmware/smsc75xx \
-               ${SNAPCRAFT_PART_INSTALL}/lib
-      ln -s ../firmware ${SNAPCRAFT_PART_INSTALL}/lib/firmware
     stage:
       - -firmware/amd
       - -firmware/amdgpu
@@ -172,11 +182,16 @@ parts:
       usr/bin/fde-setup: meta/hooks/fde-setup
     stage:
       # clean any test bins from reference build
-      - -meta/snap.yaml
-      - -snap
+      - meta/hooks/fde-setup
+      - firmware
+      - usr
       - -usr/bin/snapctl
       - -usr/bin/test-fde-setup-reveal
-      - -usr/bin/fde-key-manager
+    prime:
+      - firmware
+      - meta/hooks/fde-setup
+      - usr/bin/qseecomd
+      - usr/lib
 
   bootimg:
     plugin: nil
@@ -243,6 +258,7 @@ build-packages:
   - cpio
   - clang
   - binutils-aarch64-linux-gnu
+  - device-tree-compiler
   - on amd64:
     - gcc-aarch64-linux-gnu
   - else:
