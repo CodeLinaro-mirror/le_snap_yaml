@@ -112,6 +112,7 @@ parts:
 
       if [ -e "${SNAPCRAFT_PROJECT_DIR}/../../../prebuilts/qti-adreno-firmware.tar" ]; then
           tar -xf ${SNAPCRAFT_PROJECT_DIR}/../../../prebuilts/qti-adreno-firmware.tar -C ${SNAPCRAFT_PART_SRC}
+          cp -r ${SNAPCRAFT_PART_SRC}/lib/firmware/* ${SNAPCRAFT_PART_INSTALL}/firmware
       else
         echo "qti-adreno-firmware.tar is missing from ${SNAPCRAFT_PROJECT_DIR}/../../../prebuilts/"
       fi

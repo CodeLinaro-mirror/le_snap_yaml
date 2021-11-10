@@ -35,6 +35,6 @@ echo "Generate Kernel-snap for debug defconfig"
 SNAP_OUT_DIR=$(pwd)/../../../out/kernel-debug/
 mkdir -p $SNAP_OUT_DIR
 KERNEL_DEBUG_ARTIFACTS=$PWD/../../../out/kernel-debug/ \
-SNAPDRAGON_KERNEL_SNAP_FIRMWARE=$PWD/../../../src/qcomm-fw/NON_HLOS/ \
+SNAPDRAGON_KERNEL_SNAP_FIRMWARE=$PWD/../../../src/qcomm-fw/NON_HLOS/image \
 snapcraft --target-arch=arm64 --destructive-mode --enable-experimental-target-arch
 cp -rf *.snap $SNAP_OUT_DIR/
