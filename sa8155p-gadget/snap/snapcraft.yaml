@@ -193,7 +193,7 @@ parts:
         echo "!! Produced snap won't be bootable"
       fi
     override-build: |
-      SNAP_VERSION="20-5"
+      SNAP_VERSION="20-7"
       if [ -e ${SNAPCRAFT_PART_BUILD}/sectools/sectools.py ]; then
         # we have sectools, sign boot assets
         ${SNAPCRAFT_PROJECT_DIR}/sign-boot-assets \
@@ -239,12 +239,17 @@ parts:
       fi
     organize:
       '*': meta/hooks/
-
   postboot:
      after:
        - sign-assets
      plugin: dump
      source: postboot
+
+slots:
+  volume-ssd:
+    interface: raw-volume
+    path: /dev/sda1
+
 build-packages:
     - wget
     - python2
