@@ -116,6 +116,7 @@ parts:
     source: "git://source.codeaurora.org/quic/la/platform/system/core/"
     source-type: git
     source-subdir: libsync
+    source-depth: 1
     source-commit: 8fbe56b11ee7c1f8c87e9b71d89caa306c6cdebb
     override-pull: |
       snapcraftctl pull
