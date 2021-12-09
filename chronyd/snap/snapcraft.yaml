@@ -16,26 +16,19 @@ apps:
   chronyd:
     command: bin/chronyd -f $SNAP_COMMON/etc/chrony/chrony.conf
     daemon: forking
+    install-mode: enable
     restart-condition: always
     plugs:
       - network
       - network-bind
       - time-control
       - timeserver-control
-      - timezone-control
-      - pid-sock
 
   chronyc:
     command: bin/chronyc
     plugs:
     - network
     - network-bind
-
-plugs:
-  pid-sock:
-    interface: system-files
-    write:
-      - /run
 
 parts:
   defaults:
@@ -52,6 +45,8 @@ parts:
   chronyd:
     source: https://download.tuxfamily.org/chrony/chrony-3.5.tar.gz
     plugin: autotools
+    autotools-configure-parameters:
+     - --localstatedir=/var/snap/${SNAPCRAFT_PROJECT_NAME}/common/var
     source-type: tar
     build-packages: [ asciidoctor ]
     organize:
