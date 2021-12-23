@@ -34,7 +34,7 @@ SNAP_OUT_DIR=$(pwd)/../../../out/
 rm -rf *.snap
 
 # Compile the snap
-snapcraft --destructive-mode
+snapcraft $CROSS_COMPILE_ARGS --destructive-mode
 
 mkdir -p $SNAP_OUT_DIR
 cp -rf *.snap $SNAP_OUT_DIR

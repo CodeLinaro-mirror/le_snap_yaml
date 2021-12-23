@@ -49,12 +49,15 @@ parts:
       - CONFIG_I2C_DEMUX_PINCTRL=n
       - CONFIG_OF_DYNAMIC=n
     kernel-with-firmware: false
-    kernel-image-target: Image-dtb
+    kernel-image-target: Image.gz-dtb
     kernel-compiler-parameters:
       - CC=clang
       - DTC_EXT=dtc
     kernel-initrd-channel: edge
-    kernel-initrd-compression: gz
+    kernel-initrd-compression: xz
+    kernel-initrd-compression-options:
+      - "-7"
+      - "--check=crc32"
     kernel-initrd-firmware:
       - firmware/venus.*
       - firmware/ubuntufde*.mbn

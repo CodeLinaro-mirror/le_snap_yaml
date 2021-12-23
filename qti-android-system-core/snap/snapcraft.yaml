@@ -16,8 +16,6 @@ grade: devel
 # classic: not available for everyone. Community permissions needed
 confinement: strict
 
-#DEPENDS:
-
 slots:
   android-system-core:
     interface: content
@@ -31,17 +29,25 @@ parts:
     source: $SNAPCRAFT_PROJECT_DIR/../../../src/system/core/
     source-subdir: liblog
     autotools-configure-parameters:
+      - --host aarch64-linux-gnu
       - --sysconfdir=/snap/liblog
       - --with-core-includes=$SNAPCRAFT_PROJECT_DIR/../../../src/system/core/include
       - --with-logd-logging
     build-environment:
       - CFLAGS: "-I$SNAPCRAFT_PROJECT_DIR/../../../src/system/core/include"
       - CPPFLAGS: "-I$SNAPCRAFT_PROJECT_DIR/../../../src/system/core/include"
+      - LDFLAGS:  "-L$SNAPCRAFT_STAGE/usr/local/lib/ \
+                   -L$SNAPCRAFT_STAGE/usr/lib/aarch64-linux-gnu "
     build-packages:
       - build-essential
-      - libglib2.0-dev
+      - on amd64:
+        - g++-aarch64-linux-gnu
+        - gcc-aarch64-linux-gnu
+      - libglib2.0-dev:arm64
+      - libpthread-stubs0-dev:arm64
+      - libjson-c-dev:arm64
     stage-packages:
-      - libglib2.0-dev
+      - libglib2.0-dev:arm64
     prime:
       - -usr/local/lib/*.a
       - -usr/local/lib/*.la
@@ -51,12 +57,14 @@ parts:
     source: $SNAPCRAFT_PROJECT_DIR/../../../src/system/core/
     source-subdir: libcutils
     autotools-configure-parameters:
+      - --host aarch64-linux-gnu
       - --sysconfdir=/snap/libcutiles
       - --with-core-includes=$SNAPCRAFT_PROJECT_DIR/src/include
     build-environment:
       - CFLAGS: "-I$SNAPCRAFT_PROJECT_DIR/../../../src/system/core/include"
       - CPPFLAGS: "-I$SNAPCRAFT_PROJECT_DIR/../../../src/system/core/include"
-      - LDFLAGS:  "-L$SNAPCRAFT_STAGE/usr/local/lib/"
+      - LDFLAGS:  "-L$SNAPCRAFT_STAGE/usr/local/lib/ \
+                   -L$SNAPCRAFT_STAGE/usr/lib/aarch64-linux-gnu"
     build-packages:
       - build-essential
       - pkg-config
@@ -73,6 +81,7 @@ parts:
       snapcraftctl pull
       patch -p1 < $SNAPCRAFT_PROJECT_DIR/patches/safe_iop-autotool.patch
     autotools-configure-parameters:
+      - --host aarch64-linux-gnu
       - --sysconfdir=/snap/safe-iop
     build-packages:
       - build-essential
@@ -85,6 +94,7 @@ parts:
     source: $SNAPCRAFT_PROJECT_DIR/../../../src/system/core/
     source-subdir: libutils
     autotools-configure-parameters:
+      - --host aarch64-linux-gnu
       - --sysconfdir=/snap/libutiles
       - --with-system-core-includes=$SNAPCRAFT_PROJECT_DIR/src/include
       - --with-liblog-includes=$SNAPCRAFT_PROJECT_DIR/src/liblog
@@ -106,20 +116,22 @@ parts:
     source: "git://source.codeaurora.org/quic/la/platform/system/core/"
     source-type: git
     source-subdir: libsync
+    source-depth: 1
     source-commit: 8fbe56b11ee7c1f8c87e9b71d89caa306c6cdebb
     override-pull: |
       snapcraftctl pull
       patch -p1 < $SNAPCRAFT_PROJECT_DIR/patches/libsync-autotool.patch
     autotools-configure-parameters:
+      - --host aarch64-linux-gnu
       - --sysconfdir=/snap/libsync
       - --with-glib
     build-environment:
       - LDFLAGS:  "-L$SNAPCRAFT_STAGE/usr/local/lib/"
     build-packages:
       - build-essential
-      - libglib2.0-dev
+      - libglib2.0-dev:arm64
     stage-packages:
-      - libglib2.0-dev
+      - libglib2.0-dev:arm64
     prime:
       - -usr/local/lib/*.a
       - -usr/local/lib/*.la
@@ -131,6 +143,7 @@ parts:
     source: $SNAPCRAFT_PROJECT_DIR/../../../src/system/core/
     source-subdir: libion
     autotools-configure-parameters:
+      - --host aarch64-linux-gnu
       - --sysconfdir=/snap/libion
       - --with-core-includes=$SNAPCRAFT_PROJECT_DIR/src/include
     build-environment:
@@ -139,7 +152,8 @@ parts:
                  -I$SNAPCRAFT_STAGE"
       - CPPFLAGS: "-I$SNAPCRAFT_PROJECT_DIR/../../../src/system/core/include \
                    -I$SNAPCRAFT_STAGE"
-      - LDFLAGS:  "-L$SNAPCRAFT_STAGE/usr/local/lib/"
+      - LDFLAGS:  "-L$SNAPCRAFT_STAGE/usr/local/lib/ \
+                   -L$SNAPCRAFT_STAGE/usr/lib/aarch64-linux-gnu"
     prime:
       - -usr/local/lib/*.a
       - -usr/local/lib/*.la

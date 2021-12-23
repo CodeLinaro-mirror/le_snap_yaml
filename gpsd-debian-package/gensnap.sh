@@ -32,5 +32,4 @@ rm -rf gpsd-debian-package*.snap
 rm -rf gpsd-*.deb
 
 # Compile the snap
-snapcraft --destructive-mode
-
+snapcraft $CROSS_COMPILE_ARGS --destructive-mode

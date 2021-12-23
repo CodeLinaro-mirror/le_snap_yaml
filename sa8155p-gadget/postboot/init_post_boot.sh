@@ -65,14 +65,14 @@ configure_sa8155_sku_parameters () {
             echo 1056000 > /sys/devices/system/cpu/cpu5/cpufreq/scaling_min_freq
             echo 1056000 > /sys/devices/system/cpu/cpu6/cpufreq/scaling_min_freq
             echo 1171200 > /sys/devices/system/cpu/cpu7/cpufreq/scaling_min_freq
-            echo 1632000 > /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq
-            echo 1632000 > /sys/devices/system/cpu/cpu1/cpufreq/scaling_max_freq
-            echo 1632000 > /sys/devices/system/cpu/cpu2/cpufreq/scaling_max_freq
-            echo 1632000 > /sys/devices/system/cpu/cpu3/cpufreq/scaling_max_freq
-            echo 1804800 > /sys/devices/system/cpu/cpu4/cpufreq/scaling_max_freq
-            echo 1804800 > /sys/devices/system/cpu/cpu5/cpufreq/scaling_max_freq
-            echo 1804800 > /sys/devices/system/cpu/cpu6/cpufreq/scaling_max_freq
-            echo 2131200 > /sys/devices/system/cpu/cpu7/cpufreq/scaling_max_freq
+            echo 1785600 > /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq
+            echo 1785600 > /sys/devices/system/cpu/cpu1/cpufreq/scaling_max_freq
+            echo 1785600 > /sys/devices/system/cpu/cpu2/cpufreq/scaling_max_freq
+            echo 1785600 > /sys/devices/system/cpu/cpu3/cpufreq/scaling_max_freq
+            echo 2131200 > /sys/devices/system/cpu/cpu4/cpufreq/scaling_max_freq
+            echo 2131200 > /sys/devices/system/cpu/cpu5/cpufreq/scaling_max_freq
+            echo 2131200 > /sys/devices/system/cpu/cpu6/cpufreq/scaling_max_freq
+            echo 2419200 > /sys/devices/system/cpu/cpu7/cpufreq/scaling_max_freq
             #----TODO: CONFIRM FROM PERF/POWER TEAM----
             #echo 4 > /sys/class/kgsl/kgsl-3d0/min_pwrlevel
             #----TODO: CONFIRM FROM PERF/POWER TEAM----
