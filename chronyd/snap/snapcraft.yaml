@@ -44,11 +44,23 @@ parts:
         ${SNAPCRAFT_PART_INSTALL}/usr/share/chrony/chrony.keys
   chronyd:
     source: https://download.tuxfamily.org/chrony/chrony-3.5.tar.gz
+    source-type: tar
     plugin: autotools
+    build-environment:
+      - on amd64:
+        - CC: aarch64-linux-gnu-gcc
+        - CXX: aarch64-linux-gnu-g++
+      - else:
+        - CC: cc
+        - CXX: c++
     autotools-configure-parameters:
      - --localstatedir=/var/snap/${SNAPCRAFT_PROJECT_NAME}/common/var
-    source-type: tar
-    build-packages: [ asciidoctor ]
+     - --host aarch64-linux-gnu
+    build-packages:
+    - asciidoctor
+    - on amd64:
+      - g++-aarch64-linux-gnu
+      - gcc-aarch64-linux-gnu
     organize:
       usr/local/sbin/chronyd: bin/chronyd
       usr/local/bin/chronyc: bin/chronyc
